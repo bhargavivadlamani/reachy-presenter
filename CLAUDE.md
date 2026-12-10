@@ -82,7 +82,7 @@ Key: `_push()` never touches `muted`. Only `_flush_and_unmute()` unmutes — pre
 - `load_presentation(file_path)` — parses file, calls `generate_script` per slide (7s delay between for rate limit), stores scripts + document_text in module state
 
 ### generate_script.py (app/tools/)
-- Uses FAU TRUSSED OpenAI-compatible proxy (`https://fauengtrussed.fau.edu/provider/generic`)
+- Uses an OpenAI-compatible proxy (FAU TRUSSED); base URL comes from `OPENAI_BASE_URL` in `.env`
 - `generate_script(PIL_image)` → 4-6 sentence spoken script
 
 ### gestures.py

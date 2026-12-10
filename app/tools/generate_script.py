@@ -9,7 +9,7 @@ load_dotenv()
 
 _client = OpenAI(
     api_key=os.environ.get("OPENAI_API_KEY")
-    # base_url="https://fauengtrussed.fau.edu/provider/generic",
+    # base_url=os.environ.get("OPENAI_BASE_URL"),  # optional OpenAI-compatible proxy
 )
 _MODEL = "gpt-4o"
 
