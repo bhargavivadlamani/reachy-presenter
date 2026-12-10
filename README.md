@@ -2,6 +2,19 @@
 
 Reachy Mini robot presenter powered by Google ADK and Gemini Bidi streaming.
 
+A real-time voice agent running on a physical robot. It loads a slide deck, generates speaker scripts with a vision LLM, presents slide by slide with gestures, and answers audience questions grounded in the ingested documents through an agentic RAG tool (Qdrant hybrid search with reranking and offline retrieval/generation evals). A second robot can act as an "audience" agent that listens and reacts.
+
+**Stack:** Python · Google ADK · Gemini Live (bidirectional audio) · OpenAI GPT-4o vision · Qdrant · LangChain · Docling · cross-encoder / Cohere reranking · YOLO face detection · Reachy Mini SDK
+
+## My Contributions
+
+Built with [likhitjuttada](https://github.com/likhitjuttada), who owned the RAG pipeline (`app/rag/`: ingestion, retrieval, reranking, evals). My part:
+
+- **Robot perception and behaviour (`app/robot/`):** GCC-PHAT direction-of-arrival estimation from the stereo mic, YOLO face tracking, attention-gated audio (only speech aimed at the robot reaches Gemini, plus self-hearing suppression), gaze and idle/scan behaviours, speech-synced head motion, and gestures
+- **Audience agent:** a second robot that turns toward whoever is speaking (DOA) or toward the presenter robot, with a small peer server between the two robots
+- **Agent tools:** `move_head`, `play_emotion`, `dance`, plus parts of `present_slide`, `load_presentation` and `generate_script`
+- **App wiring:** app entry point (`main.py`), the GPT-4o client, PPTX/PDF parsing, wiring the `rag_query` tool into the agent, latency tuning and prompt iteration
+
 ## What it does
 
 - Runs as a persistent conversational agent — always listening, never locked into a fixed workflow
