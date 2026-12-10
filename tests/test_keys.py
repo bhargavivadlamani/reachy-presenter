@@ -13,7 +13,8 @@ OPENAI_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
 TRUSSED_KEY = (os.environ.get("TRUSSED_API_KEY")
                or os.environ.get("GEMINI_API_KEY")
                or "").strip()
-TRUSSED_BASE = "https://fauengtrussed.fau.edu/provider/generic"
+# OpenAI-compatible proxy base URL (same variable app/rag/generate.py uses)
+TRUSSED_BASE = os.environ.get("OPENAI_BASE_URL", "").strip().rstrip("/")
 
 PASS = "\033[32m✓\033[0m"
 FAIL = "\033[31m✗\033[0m"
@@ -24,8 +25,8 @@ def section(title):
 
 # ── FAU TRUSSED proxy ─────────────────────────────────
 
-TRUSSED_CHAT_URL  = "https://fauengtrussed.fau.edu/provider/generic/chat/completions"
-TRUSSED_EMBED_URL = "https://fauengtrussed.fau.edu/provider/generic/embeddings"
+TRUSSED_CHAT_URL  = f"{TRUSSED_BASE}/chat/completions"
+TRUSSED_EMBED_URL = f"{TRUSSED_BASE}/embeddings"
 
 def _trussed_headers(key: str) -> dict:
     return {"Content-Type": "application/json", "Authorization": f"Bearer {key}"}
@@ -191,10 +192,11 @@ def main():
     print(f"  GEMINI_API_KEY : {'set (' + GEMINI_KEY[:8] + '…)' if GEMINI_KEY else 'NOT SET'}")
     print(f"  OPENAI_API_KEY : {'set (' + OPENAI_KEY[:8] + '…)' if OPENAI_KEY else 'NOT SET'}")
     print(f"  TRUSSED_API_KEY: {'set (' + TRUSSED_KEY[:8] + '…)' if TRUSSED_KEY else 'NOT SET'}")
-    print(f"  TRUSSED_BASE   : {TRUSSED_BASE}")
+    print(f"  TRUSSED_BASE   : {TRUSSED_BASE or 'NOT SET (OPENAI_BASE_URL)'}")
 
-    openai_trussed = OPENAI_KEY   # key labelled OPENAI in .env
-    gemini_trussed = GEMINI_KEY   # key labelled GEMINI in .env
+    # Proxy checks only run when OPENAI_BASE_URL points at the proxy
+    openai_trussed = OPENAI_KEY if TRUSSED_BASE else ""   # key labelled OPENAI in .env
+    gemini_trussed = GEMINI_KEY if TRUSSED_BASE else ""   # key labelled GEMINI in .env
 
     section("FAU TRUSSED — OpenAI models  (using OPENAI_API_KEY)")
     if openai_trussed:
@@ -202,7 +204,7 @@ def main():
             _test_trussed_chat(m, key=openai_trussed)
         _test_trussed_embedding("text-embedding-3-small", key=openai_trussed)
     else:
-        print(f"  {SKIP}  OPENAI_API_KEY not set")
+        print(f"  {SKIP}  OPENAI_API_KEY or OPENAI_BASE_URL not set")
 
     section("FAU TRUSSED — Gemini models  (using GEMINI_API_KEY)")
     if gemini_trussed:
@@ -213,7 +215,7 @@ def main():
         for m in ["gemini-embedding-2-preview", "text-embedding-004"]:
             _test_trussed_embedding(m, key=gemini_trussed)
     else:
-        print(f"  {SKIP}  GEMINI_API_KEY not set")
+        print(f"  {SKIP}  GEMINI_API_KEY or OPENAI_BASE_URL not set")
 
     # Gemini text
     section("Gemini — text generation (v1)")
